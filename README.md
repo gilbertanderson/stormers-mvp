@@ -3,6 +3,10 @@
 A playable slice of **Stormers**, a game in development. Two crews, two hulls, one boarding
 channel: lay a plan for your raiders, then press Space and watch it either work or fall apart.
 
+**Play it:** [3D build](https://gilbertanderson.com/stormers-mvp/) · [2D build](https://gilbertanderson.com/stormers-mvp/two-ships-2d/), in your browser with no download.
+
+![The Two Ships: two hulls joined by a boarding channel, with raiders and their planned routes](docs/screenshot.jpg)
+
 This is a browser build of the *The Two Ships* mission from the Unity prototype
 (*Stormers: Hull Raiders*). It is not a port of the engine — it is the same map, the same
 spawns and the same class numbers, re-implemented in plain JavaScript on three.js so the
