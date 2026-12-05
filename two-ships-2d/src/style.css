@@ -798,3 +798,142 @@ canvas#board {
 
 /* The side panel scrolls, so it takes keyboard focus; show where focus is */
 #side:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 2px; }
+
+/* ------------------------------------------------------------ phones
+   The 232px side column used to sit beside the board at every width, which left a phone
+   with a board ~174px wide. On small screens the column folds into a drawer that the "Crew"
+   button slides over the board, and the board itself turns upright on a tall stage
+   (see view.js resize) so each deck cell is big enough to tap. */
+
+.crew-btn {
+  display: none;
+}
+
+canvas#board {
+  touch-action: none;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  .crew-btn {
+    display: inline-block;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  #main {
+    position: relative;
+  }
+
+  #side {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 6;
+    width: min(260px, 88%);
+    padding: 6px;
+    border: 1px solid var(--panel-edge);
+    border-radius: 10px;
+    background: rgba(9, 24, 31, 0.97);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.5);
+    transform: translateX(-110%);
+    visibility: hidden;
+    transition: transform 0.18s ease, visibility 0s linear 0.18s;
+  }
+
+  #app.side-open #side {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.18s ease;
+  }
+}
+
+/* phone held upright: board on top, tool buttons and a short log underneath */
+@media (max-width: 700px) {
+  #top {
+    padding: 5px 8px;
+    gap: 5px 10px;
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .ability {
+    min-height: 44px;
+  }
+
+  .log-wrap {
+    padding: 3px 8px 4px;
+  }
+
+  .log {
+    height: 50px;
+  }
+}
+
+/* phone on its side: board takes the left, tools stack in a narrow column on the right */
+@media (max-height: 500px) and (min-width: 501px) {
+  #app {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px;
+  }
+
+  #top {
+    grid-column: 1 / -1;
+    padding: 4px 8px;
+    gap: 4px 10px;
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .title {
+    font-size: 13px;
+  }
+
+  #main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #bottom {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+
+  .abilities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 0 0 auto;
+  }
+
+  .ability {
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px;
+  }
+
+  .log-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .log {
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
