@@ -93,6 +93,9 @@ export function createView(canvas) {
   let scale = 1;
   let ox = 0;
   let oy = 0;
+  // On a tall, narrow stage (a phone held upright) the 28x17 board is drawn turned a quarter
+  // turn clockwise, so its long side runs down the screen and each cell is far bigger to tap.
+  let rotated = false;
   let time = 0;
   let waves = [];
 
@@ -129,15 +132,25 @@ export function createView(canvas) {
     if (canvas.height !== bh) canvas.height = bh;
     const availW = Math.max(16, cw - MARGIN * 2);
     const availH = Math.max(16, ch - MARGIN * 2);
-    scale = Math.max(2, Math.min(availW / COLS, availH / ROWS));
-    ox = (cw - scale * COLS) / 2;
-    oy = (ch - scale * ROWS) / 2;
+    const flat = Math.min(availW / COLS, availH / ROWS);
+    const turned = Math.min(availW / ROWS, availH / COLS);
+    // Only turn when it clearly helps, so a desktop or landscape stage keeps the usual view.
+    rotated = turned > flat * 1.15;
+    scale = Math.max(2, rotated ? turned : flat);
+    const bw2 = scale * (rotated ? ROWS : COLS);
+    const bh2 = scale * (rotated ? COLS : ROWS);
+    ox = (cw - bw2) / 2;
+    oy = (ch - bh2) / 2;
     buildWaves();
-    return { scale, ox, oy, dpr };
+    return { scale, ox, oy, dpr, rotated };
   }
 
+  // Screen (css px inside the canvas) -> board cell coordinates. When rotated, board column x
+  // runs down the screen and board row y runs right-to-left.
   function toCell(px, py) {
-    return { x: (px - ox) / scale, y: (py - oy) / scale };
+    const u = (px - ox) / scale;
+    const v = (py - oy) / scale;
+    return rotated ? { x: v, y: ROWS - u } : { x: u, y: v };
   }
 
   function cellAt(px, py) {
@@ -500,9 +513,12 @@ export function createView(canvas) {
     ctx.lineWidth = 0.11;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(6, 12, 16, 0.9)';
-    ctx.strokeText(text, x, y, 2.6);
+    // Keep the label upright on screen when the board is turned.
+    ctx.translate(x, y);
+    if (rotated) ctx.rotate(-Math.PI / 2);
+    ctx.strokeText(text, 0, 0, 2.6);
     ctx.fillStyle = col;
-    ctx.fillText(text, x, y, 2.6);
+    ctx.fillText(text, 0, 0, 2.6);
     ctx.restore();
   }
 
@@ -680,6 +696,10 @@ export function createView(canvas) {
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
+    if (rotated) {
+      ctx.translate(ROWS, 0);
+      ctx.rotate(Math.PI / 2);
+    }
     ctx.lineWidth = 0.05;
     ctx.font = `600 0.36px ${FACE}`;
     ctx.textAlign = 'center';
@@ -697,5 +717,5 @@ export function createView(canvas) {
     ctx.setLineDash([]);
   }
 
-  return { resize, draw, cellAt, unitAt };
+  return { resize, draw, cellAt, unitAt, isRotated: () => rotated };
 }
