@@ -138,6 +138,17 @@ export function createHud(root, callbacks = {}) {
   let pauseBtn = null;
   let tallyNums = {};
 
+  let crewBtn = null;
+  let sideOpen = false;
+  function setSideOpen(open) {
+    sideOpen = !!open;
+    if (appEl && appEl.classList) appEl.classList.toggle('side-open', sideOpen);
+    if (crewBtn) {
+      crewBtn.classList.toggle('is-active', sideOpen);
+      crewBtn.setAttribute('aria-expanded', sideOpen ? 'true' : 'false');
+    }
+  }
+
   if (topEl) {
     const brand = el('div', 'brand');
     brand.append(
@@ -162,6 +173,13 @@ export function createHud(root, callbacks = {}) {
     const restartBtn = button('btn', 'Restart', () => cb.onRestart && cb.onRestart());
     restartBtn.title = 'Start the raid again';
 
+    // On small screens the side column folds away so the board gets the room; this button
+    // (hidden by CSS on wide screens) slides it back over the board.
+    crewBtn = button('btn crew-btn', 'Crew', () => setSideOpen(!sideOpen));
+    crewBtn.title = 'Show the selected raider, both crews and the raid kit';
+    crewBtn.setAttribute('aria-controls', 'side');
+    crewBtn.setAttribute('aria-expanded', 'false');
+
     const tally = el('div', 'tally');
     for (const side of SIDES) {
       const wrap = el('span', 'tally-side ' + side);
@@ -173,7 +191,7 @@ export function createHud(root, callbacks = {}) {
       tally.append(wrap);
     }
 
-    controls.append(toggle, pauseBtn, restartBtn, tally);
+    controls.append(toggle, pauseBtn, restartBtn, crewBtn, tally);
     mount(topEl, brand, controls);
   }
 
@@ -356,7 +374,11 @@ export function createHud(root, callbacks = {}) {
       if (!g || !Array.isArray(g.units)) return;
       let live = null;
       for (const u of g.units) if (u && u.id === unit.id) live = u;
-      if (live && live.side === g.side && cb.onSelect) cb.onSelect(unit.id);
+      if (live && live.side === g.side && cb.onSelect) {
+        cb.onSelect(unit.id);
+        // Picking a raider from the folded-away panel goes straight back to the board.
+        if (sideOpen) setSideOpen(false);
+      }
     });
     row.addEventListener('mouseenter', () => {
       if (cb.onHover) cb.onHover(unit.id);
