@@ -501,7 +501,9 @@ export function createView(canvas) {
   function drawFloatText(e, kind, label, a) {
     const p = fxT(e);
     const x = num(e, ['x', 'cx'], 0);
-    const y = num(e, ['y', 'cy'], 0) - 0.42 - p * 0.5;
+    const y = num(e, ['y', 'cy'], 0);
+    // How far the label floats up the screen (applied after the turn, so it rises on phones too).
+    const rise = 0.42 + p * 0.5;
     let text = typeof label === 'string' ? label : '';
     if (!text) text = /miss/.test(kind) ? 'MISS' : /kill|down/.test(kind) ? 'DOWN' : 'HIT';
     const col = /miss/.test(kind) ? PALETTE.dim : /kill|down/.test(kind) ? PALETTE.bad : PALETTE.text;
@@ -516,9 +518,9 @@ export function createView(canvas) {
     // Keep the label upright on screen when the board is turned.
     ctx.translate(x, y);
     if (rotated) ctx.rotate(-Math.PI / 2);
-    ctx.strokeText(text, 0, 0, 2.6);
+    ctx.strokeText(text, 0, -rise, 2.6);
     ctx.fillStyle = col;
-    ctx.fillText(text, 0, 0, 2.6);
+    ctx.fillText(text, 0, -rise, 2.6);
     ctx.restore();
   }
 
